@@ -1,4 +1,5 @@
 # The pump foil game
+Projektet Pump Foiler Game var ett interaktivt spel som vi utvecklare på Contactor byggde till vår monter på Jfokus. Spelet gick ut på att man står på en bräda (foil) och pumpar för att få en 2-dimensionell gubbe att röra sig på en bana.
 
 # Networking
 
