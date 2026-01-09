@@ -18,76 +18,76 @@
 
 ---
 
-## 🔄 Fas 2: Domänmodell (Domain Layer)
+## ✅ Fas 2: Domänmodell (Domain Layer) - KLAR!
 
 ### 2.1 Entities
-- [ ] **2.1.1** Implementera `Contestant` entity
+- [x] **2.1.1** Implementera `Contestant` entity (16 unit tests) ✅
   - email: String (identifier)
   - name: String
   - Validering i konstruktor
-  - Unit tests för validering
+  - withName() för immutable updates
+  - Identity equality via email
 
-- [ ] **2.1.2** Implementera `QueueItem` entity
+- [x] **2.1.2** Implementera `QueueItem` entity (6 unit tests) ✅
   - timestamp: long (identifier)
   - contestant: Contestant
-  - Unit tests
+  - Factory method now() för current timestamp
+  - isOlderThan() för FIFO-sortering
 
-- [ ] **2.1.3** Implementera `LeaderboardEntry` entity
+- [x] **2.1.3** Implementera `LeaderboardEntry` entity (13 unit tests) ✅
   - contestant: Contestant
   - result: GameResult
-  - Unit tests
+  - withResult() för immutable updates
+  - shouldUpdateWith() för score comparison
 
 ### 2.2 Value Objects
-- [ ] **2.2.1** Implementera `GameResult` value object (Record)
+- [x] **2.2.1** Implementera `GameResult` value object (18 unit tests) ✅
   - splitTime: double
   - endTime: double
   - Validering: endTime >= splitTime
-  - Unit tests
+  - isFasterThan() comparison method
+  - Java Record implementation
 
-- [ ] **2.2.2** Implementera `GameState` value object
+- [x] **2.2.2** Implementera `GameState` value object (12 unit tests) ✅
   - IDLE state
   - IN_PROGRESS state med contestant
-  - Unit tests för state transitions
+  - Factory methods: idle(), inProgress()
+  - State validation in compact constructor
 
 ### 2.3 Domain Events
-- [ ] **2.3.3** Implementera `GameStartedEvent` record
-- [ ] **2.3.4** Implementera `GameFinishedEvent` record
-- [ ] **2.3.5** Implementera `GameAbortedEvent` record
+- [x] **2.3.3** Implementera `GameStartedEvent` record ✅
+- [x] **2.3.4** Implementera `GameFinishedEvent` record ✅
+- [x] **2.3.5** Implementera `GameAbortedEvent` record ✅
 
-**Checkpoint**: Domain model komplett med unit tests
+**Status Fas 2**: ✅ KOMPLETT - 65 unit tests, alla gröna!
 
 ---
 
-## 🔄 Fas 3: Repository Ports (Domain Layer)
+## ✅ Fas 3: Repository Ports (Domain Layer) - KLAR!
 
 ### 3.1 Port Interfaces
-- [ ] **3.1.1** Definiera `ContestantRepository` interface
-  - findAll()
-  - findEnqueued()
-  - findNotEnqueued()
-  - findByEmail(String)
-  - save(Contestant)
-  - delete(String)
+- [x] **3.1.1** Definiera `ContestantRepository` interface ✅
+  - findAll(), findEnqueued(), findNotEnqueued()
+  - findByEmail(String), save(Contestant), delete(String)
+  - exists(String)
 
-- [ ] **3.1.2** Definiera `QueueRepository` interface
-  - findAll()
-  - findByTimestamp(long)
-  - save(QueueItem)
-  - delete(long)
-  - deleteAll()
+- [x] **3.1.2** Definiera `QueueRepository` interface ✅
+  - findAll(), findFirst(), findByTimestamp(long)
+  - save(QueueItem), delete(long), deleteAll()
+  - isEmpty(), count()
 
-- [ ] **3.1.3** Definiera `LeaderboardRepository` interface
-  - findAllSortedByEndTime()
-  - findByEmail(String)
-  - save(LeaderboardEntry)
-  - deleteAll()
+- [x] **3.1.3** Definiera `LeaderboardRepository` interface ✅
+  - findAllSortedByEndTime(), findTopN(int)
+  - findByEmail(String), save(LeaderboardEntry)
+  - delete(String), deleteAll(), exists(String), count()
 
-- [ ] **3.1.4** Definiera `NotificationService` interface
+- [x] **3.1.4** Definiera `NotificationService` interface ✅
   - notifyGameStarted(Contestant)
   - notifyGameFinished(GameResult)
   - notifyGameAborted()
+  - getConnectedClientsCount()
 
-**Checkpoint**: Alla port interfaces definierade
+**Status Fas 3**: ✅ KOMPLETT - Alla ports definierade enligt Hexagonal Architecture!
 
 ---
 
@@ -318,7 +318,7 @@
 
 ### Milstolpar
 - [x] **M1**: Testsvit komplett och grön mot Go-backend (49 tester) - ✅ KLAR
-- [ ] **M2**: Domain model implementerad med unit tests
+- [x] **M2**: Domain model implementerad med unit tests - ✅ KLAR (65 tests)
 - [ ] **M3**: MongoDB repositories implementerade
 - [ ] **M4**: REST API komplett - alla API-tester gröna
 - [ ] **M5**: WebSocket implementerat - alla WS-tester gröna
@@ -327,10 +327,10 @@
 - [ ] **M8**: Produktionsklar med optimeringar
 
 ### Status Översikt
-- **Totalt**: 0/16 huvuduppgifter klara (Fas 1 är klar)
+- **Totalt**: 13/76 detaljuppgifter klara (17%)
 - **Fas 1** (Testsvit): ✅ 10/10 (100%)
-- **Fas 2** (Domain): ⏳ 0/8 (0%)
-- **Fas 3** (Ports): ⏳ 0/4 (0%)
+- **Fas 2** (Domain): ✅ 8/8 (100%)
+- **Fas 3** (Ports): ✅ 4/4 (100%)
 - **Fas 4** (Infrastructure): ⏳ 0/9 (0%)
 - **Fas 5** (Domain Services): ⏳ 0/2 (0%)
 - **Fas 6** (Application Services): ⏳ 0/4 (0%)
@@ -344,6 +344,10 @@
 
 ## 🎯 Nästa Uppgift
 
-**Starta Fas 2.1.1**: Implementera `Contestant` entity i `domain/model/`
+**Starta Fas 4.1.1**: Implementera MongoDB Panache entities i `infrastructure/persistence/entity/`
+
+- ContestantEntity
+- QueueItemEntity
+- LeaderboardEntryEntity
 
 Se [MIGRATION-TO-QUARKUS.PLAN.md](./MIGRATION-TO-QUARKUS.PLAN.md) för detaljerad planering.
