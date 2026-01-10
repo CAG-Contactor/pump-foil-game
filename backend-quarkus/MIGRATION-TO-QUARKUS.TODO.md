@@ -174,39 +174,47 @@
 
 ---
 
-## 🔄 Fas 7: REST Resources (TDD - Ett i taget)
+## ✅ Fas 7: REST Resources - KLAR!
 
 ### 7.1 ContestantResource
-- [ ] **7.1.1** Implementera `ContestantResource`
-  - GET /contestants (med filter support)
-  - POST /contestants
+- [x] **7.1.1** Implementera `ContestantResource` ✅
+  - GET /contestants (med filter support: ALL/ENQUEUED/NOT_ENQUEUED)
+  - POST /contestants (returnerar QueueItemDTO)
   - DELETE /contestants/:email
+  - Go-quirk: 400 Bad Request vid tom lista
 - [ ] **7.1.2** Kör `ContestantApiTest` → Måste vara grönt
 - [ ] **7.1.3** Fixa buggar tills alla 9 tester är gröna
 
 ### 7.2 QueueResource
-- [ ] **7.2.1** Implementera `QueueResource`
-  - GET /queue
-  - POST /queue
-  - DELETE /queue/:timestamp
+- [x] **7.2.1** Implementera `QueueResource` ✅
+  - GET /queue (FIFO-sorterad)
+  - DELETE /queue/:timestamp (404 om inte hittat)
 - [ ] **7.2.2** Kör `QueueApiTest` → Måste vara grönt
 - [ ] **7.2.3** Fixa buggar tills alla 6 tester är gröna
 
 ### 7.3 GameResource
-- [ ] **7.3.1** Implementera `GameResource`
-  - POST /game-start (med optional timestamp)
-  - POST /game-finish
+- [x] **7.3.1** Implementera `GameResource` ✅
+  - POST /game-start (poppar från kö)
+  - POST /game-finish (tar GameResultDTO)
   - POST /game-abort
+  - 400/500 statuskoder enligt Go-behavior
 - [ ] **7.3.2** Kör `GameApiTest` → Måste vara grönt
 - [ ] **7.3.3** Fixa buggar tills alla 10 tester är gröna
 
 ### 7.4 LeaderboardResource
-- [ ] **7.4.1** Implementera `LeaderboardResource`
-  - GET /leaderboard
+- [x] **7.4.1** Implementera `LeaderboardResource` ✅
+  - GET /leaderboard?limit=N
+  - Sorterad efter endTime (bäst först)
 - [ ] **7.4.2** Kör `LeaderboardApiTest` → Måste vara grönt
 - [ ] **7.4.3** Fixa buggar tills alla 7 tester är gröna
 
-**Checkpoint**: Alla REST endpoints implementerade - 32 API-tester gröna
+### 7.5 Supporting Infrastructure
+- [x] **7.5.1** DTOs i main (kopierat från test) ✅
+- [x] **7.5.2** DTOMapper för domain ↔ DTO konvertering ✅
+- [x] **7.5.3** InMemoryNotificationService (stub) ✅
+- [x] **7.5.4** DomainServiceProducer för CDI ✅
+
+**Status Fas 7**: ✅ IMPLEMENTATION KLAR - Redo att köra tester!
 
 ---
 
