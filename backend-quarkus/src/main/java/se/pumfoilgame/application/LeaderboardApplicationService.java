@@ -2,7 +2,6 @@ package se.pumfoilgame.application;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import se.pumfoilgame.domain.model.LeaderboardEntry;
 import se.pumfoilgame.domain.port.LeaderboardRepository;
 
@@ -46,7 +45,7 @@ public class LeaderboardApplicationService {
      *
      * @return lista med entries sorterad efter endTime
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public List<LeaderboardEntry> findAll() {
         return leaderboardRepository.findAllSortedByEndTime();
     }
@@ -60,7 +59,7 @@ public class LeaderboardApplicationService {
      * @return lista med top N entries
      * @throws IllegalArgumentException om limit är negativ eller noll
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public List<LeaderboardEntry> findTopN(int limit) {
         return leaderboardRepository.findTopN(limit);
     }
@@ -74,7 +73,7 @@ public class LeaderboardApplicationService {
      * @return Optional med entry om found
      * @throws IllegalArgumentException om email är null eller blank
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public Optional<LeaderboardEntry> findByEmail(String email) {
         return leaderboardRepository.findByEmail(email);
     }
@@ -84,7 +83,7 @@ public class LeaderboardApplicationService {
      *
      * @return antal entries
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public long count() {
         return leaderboardRepository.count();
     }
@@ -96,7 +95,7 @@ public class LeaderboardApplicationService {
      * @return true om entry finns
      * @throws IllegalArgumentException om email är null eller blank
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public boolean exists(String email) {
         return leaderboardRepository.exists(email);
     }

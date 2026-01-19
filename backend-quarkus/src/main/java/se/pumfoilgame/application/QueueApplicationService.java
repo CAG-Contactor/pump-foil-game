@@ -2,7 +2,6 @@ package se.pumfoilgame.application;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import se.pumfoilgame.domain.model.QueueItem;
 import se.pumfoilgame.domain.port.QueueRepository;
 
@@ -45,7 +44,7 @@ public class QueueApplicationService {
      *
      * @return lista med queue items i FIFO-ordning
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public List<QueueItem> findAll() {
         return queueRepository.findAll();
     }
@@ -57,7 +56,7 @@ public class QueueApplicationService {
      *
      * @return Optional med första item om kön inte är tom
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public Optional<QueueItem> findFirst() {
         return queueRepository.findFirst();
     }
@@ -70,7 +69,7 @@ public class QueueApplicationService {
      * @param timestamp timestamp för item att ta bort
      * @throws IllegalArgumentException om timestamp är negativ
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public void delete(long timestamp) {
         queueRepository.delete(timestamp);
     }
@@ -80,7 +79,7 @@ public class QueueApplicationService {
      *
      * @return true om kön är tom
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public boolean isEmpty() {
         return queueRepository.isEmpty();
     }
@@ -90,7 +89,7 @@ public class QueueApplicationService {
      *
      * @return antal items
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public long count() {
         return queueRepository.count();
     }

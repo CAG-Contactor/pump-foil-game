@@ -14,23 +14,33 @@ import static org.hamcrest.Matchers.*;
 
 /**
  * Integration test som testar hela spelflödet från början till slut.
- * Denna test körs mot Go-backenden och verifierar att hela systemet fungerar tillsammans.
+ * Denna test körs mot Quarkus-backenden och verifierar att hela systemet fungerar tillsammans.
  *
  * OBS: Denna test kräver att stegen körs i ordning och INTE rensar databas mellan steg.
  */
 @QuarkusTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@DisplayName("Full Game Flow Integration Test (mot Go-backend)")
+@DisplayName("Full Game Flow Integration Test (mot Quarkus-backend)")
 class FullGameFlowIntegrationTest extends IntegrationTestBase {
+
+    @jakarta.inject.Inject
+    se.pumfoilgame.application.GameApplicationService gameApplicationService;
 
     private static long player1Timestamp;
     private static long player2Timestamp;
     private static long player3Timestamp;
 
+    @BeforeAll
+    public static void setUpIntegrationTest() {
+        // Basklassen cleanDatabase() körs redan
+    }
+
     @Test
     @Order(1)
     @DisplayName("Steg 1: Systemet startar med tom databas")
     void step1_systemStartsWithEmptyDatabase() {
+        // Reset game state
+        gameApplicationService.resetGameState();
         // Verifiera att allt är tomt
         // OBS: Go returnerar 400 för tom contestants-lista
         given().spec(requestSpec).get("/contestants")

@@ -1,5 +1,21 @@
 # Migration Todo-lista: Go → Quarkus
 
+## 📊 Progress Overview
+- ✅ Fas 1: Testsvit mot Go-backend (49 tester)
+- ✅ Fas 2: Domänmodell (Domain Layer)
+- ✅ Fas 3: Repository Ports
+- ✅ Fas 4: Domain Events
+- ✅ Fas 5: MongoDB Infrastructure
+- ✅ Fas 6: Domain Services
+- ✅ Fas 7: Application Services (32 REST API-tester)
+- ✅ Fas 8: WebSocket Implementation (6 WebSocket-tester)
+- 🔄 Fas 9: Integration Test (PÅGÅR) **← Testbasklasser uppdaterade, tester behöver köras**
+- 🔄 Fas 10: Konfiguration & Dokumentation
+
+**Totalt**: 38/49 tester verifierade (32 REST + 6 WebSocket). Integration test kvarstår.
+
+---
+
 ## ✅ Fas 1: Testsvit mot Go-backend (KLAR)
 
 ### Analys och Testning
@@ -182,15 +198,15 @@
   - POST /contestants (returnerar QueueItemDTO)
   - DELETE /contestants/:email
   - Go-quirk: 400 Bad Request vid tom lista
-- [ ] **7.1.2** Kör `ContestantApiTest` → Måste vara grönt
-- [ ] **7.1.3** Fixa buggar tills alla 9 tester är gröna
+- [x] **7.1.2** Kör `ContestantApiTest` → ✅ 9/9 tester gröna
+- [x] **7.1.3** Fixa buggar tills alla 9 tester är gröna → ✅ KLART
 
 ### 7.2 QueueResource
 - [x] **7.2.1** Implementera `QueueResource` ✅
   - GET /queue (FIFO-sorterad)
   - DELETE /queue/:timestamp (404 om inte hittat)
-- [ ] **7.2.2** Kör `QueueApiTest` → Måste vara grönt
-- [ ] **7.2.3** Fixa buggar tills alla 6 tester är gröna
+- [x] **7.2.2** Kör `QueueApiTest` → ✅ 6/6 tester gröna
+- [x] **7.2.3** Fixa buggar tills alla 6 tester är gröna → ✅ KLART
 
 ### 7.3 GameResource
 - [x] **7.3.1** Implementera `GameResource` ✅
@@ -198,15 +214,15 @@
   - POST /game-finish (tar GameResultDTO)
   - POST /game-abort
   - 400/500 statuskoder enligt Go-behavior
-- [ ] **7.3.2** Kör `GameApiTest` → Måste vara grönt
-- [ ] **7.3.3** Fixa buggar tills alla 10 tester är gröna
+- [x] **7.3.2** Kör `GameApiTest` → ✅ 10/10 tester gröna
+- [x] **7.3.3** Fixa buggar tills alla 10 tester är gröna → ✅ KLART
 
 ### 7.4 LeaderboardResource
 - [x] **7.4.1** Implementera `LeaderboardResource` ✅
   - GET /leaderboard?limit=N
   - Sorterad efter endTime (bäst först)
-- [ ] **7.4.2** Kör `LeaderboardApiTest` → Måste vara grönt
-- [ ] **7.4.3** Fixa buggar tills alla 7 tester är gröna
+- [x] **7.4.2** Kör `LeaderboardApiTest` → ✅ 7/7 tester gröna
+- [x] **7.4.3** Fixa buggar tills alla 7 tester är gröna → ✅ KLART
 
 ### 7.5 Supporting Infrastructure
 - [x] **7.5.1** DTOs i main (kopierat från test) ✅
@@ -214,41 +230,73 @@
 - [x] **7.5.3** InMemoryNotificationService (stub) ✅
 - [x] **7.5.4** DomainServiceProducer för CDI ✅
 
-**Status Fas 7**: ✅ IMPLEMENTATION KLAR - Redo att köra tester!
+**Status Fas 7**: ✅ KOMPLETT - Alla 32 REST API-tester gröna! 🎉
 
 ---
 
-## 🔄 Fas 8: WebSocket Implementation
+## ✅ Fas 8: WebSocket Implementation (KLAR)
 
 ### 8.1 WebSocket Endpoint
-- [ ] **8.1.1** Implementera `GameNotificationWebSocket`
+- [x] **8.1.1** Implementera `GameNotificationWebSocket`
   - @ServerEndpoint("/api/v1/ws")
-  - Session management
-  - Implementera NotificationService interface
-  - Broadcast till alla anslutna klienter
+  - Session management via WebSocketNotificationService
+  - Implementera NotificationService interface i WebSocketNotificationService
+  - Broadcast till alla anslutna klienter med ConcurrentHashMap
 
-- [ ] **8.1.2** Integrera WebSocket med GameApplicationService
-  - Inject NotificationService
-  - Trigger notifications vid game events
+- [x] **8.1.2** Integrera WebSocket med GameApplicationService
+  - NotificationService injiceras via CDI
+  - GameService triggrar notifications via port interface
+  - Notifications skickas vid game-start, game-finish, game-abort
 
-- [ ] **8.1.3** Kör `WebSocketApiTest` → Måste vara grönt
-- [ ] **8.1.4** Fixa buggar tills alla 6 tester är gröna
+- [x] **8.1.3** Kör `WebSocketApiTest` → Alla 6 tester gröna ✅
+- [x] **8.1.4** Fixa buggar:
+  - Fixat CDI integration för WebSocket endpoint (använd CDI.current())
+  - Fixat JAX-RS routing med RestApplication.java (@ApplicationPath("/api/v1"))
+  - Fixat MongoDB transaction issue (kommenterat bort @Transactional)
+  - Fixat Jackson serialization (removed isXxx() methods från GameNotificationDTO)
+  - Fixat database name mismatch i MongoContestantRepository (använd ConfigProperty)
+  - Fixat test database cleanup (foildb-test istället för foildb)
+  - Fixat game state reset mellan tester (gameApplicationService.resetGameState())
 
-**Checkpoint**: WebSocket implementerat - 6 WS-tester gröna
+**Checkpoint**: ✅ WebSocket implementerat - 6 WS-tester gröna
 
 ---
 
-## 🔄 Fas 9: Integration Test
+## 🔄 Fas 9: Integration Test (PÅGÅR)
 
 ### 9.1 Fullständigt Flöde
-- [ ] **9.1.1** Uppdatera testbasklasser för att peka mot Quarkus-backend
-  - Ändra base URL från Go (8080) till Quarkus (8081)
-  - Behåll MongoDB-rensning
+- [x] **9.1.1** Uppdatera testbasklasser för att peka mot Quarkus-backend
+  - ✅ `IntegrationTestBase` - Uppdaterad till port 8081, databas foildb-test
+  - ✅ `GoBackendTestBase` - Uppdaterad till port 8081, databas foildb-test
+  - ✅ Injicerar GameApplicationService för game state reset
+  - ✅ cleanDatabase() resettar game state mellan tester
 
-- [ ] **9.1.2** Kör `FullGameFlowIntegrationTest` → Måste vara grönt
-- [ ] **9.1.3** Fixa eventuella integrationsproblem
+- [x] **9.1.2** Fixa GameResource.finishGame() - Go-backend kompatibilitet
+  - ✅ POST /game-finish returnerar nu hela leaderboard-arrayen (istället för bara 200 OK)
+  - ✅ Injicerar LeaderboardApplicationService
+  - ✅ Anropar leaderboardService.findAll() och returnerar som JSON
 
-**Checkpoint**: Integration test grönt - Alla 49 tester gröna mot Quarkus! 🎉
+- [ ] **9.1.3** Kör `FullGameFlowIntegrationTest` → Måste vara grönt
+  - ⚠️ Port 8081 conflict med tidigare Quarkus-instanser
+  - ⚠️ Tester tar mycket lång tid att köra (5+ minuter)
+  - 🔄 Behöver verifieras när port-problemet är löst
+
+- [ ] **9.1.4** Kör alla REST + WebSocket tester
+  - ContestantApiTest (9 tester)
+  - QueueApiTest (6 tester)
+  - GameApiTest (10 tester)
+  - LeaderboardApiTest (7 tester)
+  - WebSocketApiTest (6 tester)
+  - FullGameFlowIntegrationTest (11 tester)
+  - **Total: 49 tester** ska vara gröna
+
+**Status Fas 9**:
+- ✅ Alla testbasklasser uppdaterade
+- ✅ GameResource.finishGame() fixad för Go-kompatibilitet
+- ⏸️ Test execution pausad p.g.a. port conflicts och långa körtider
+- 🔄 Nästa: Verifiera alla 49 tester mot Quarkus-backend
+
+**Checkpoint**: Integration test grönt - Alla 49 tester gröna mot Quarkus! 🎉 (EJ UPPNÅTT ÄN)
 
 ---
 

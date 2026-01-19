@@ -49,6 +49,9 @@ public class MongoContestantRepository implements ContestantRepository {
     @Inject
     MongoClient mongoClient;
 
+    @org.eclipse.microprofile.config.inject.ConfigProperty(name = "quarkus.mongodb.database")
+    String databaseName;
+
     /**
      * Hämta alla contestants.
      *
@@ -73,7 +76,7 @@ public class MongoContestantRepository implements ContestantRepository {
     public List<Contestant> findEnqueued() {
         // Hämta alla emails från queue-collection
         List<String> enqueuedEmails = mongoClient
-            .getDatabase("pumpfoilgame")
+            .getDatabase(databaseName)
             .getCollection("queue", QueueItemEntity.class)
             .find()
             .into(new java.util.ArrayList<>())
@@ -103,7 +106,7 @@ public class MongoContestantRepository implements ContestantRepository {
     public List<Contestant> findNotEnqueued() {
         // Hämta alla emails från queue-collection
         List<String> enqueuedEmails = mongoClient
-            .getDatabase("pumpfoilgame")
+            .getDatabase(databaseName)
             .getCollection("queue", QueueItemEntity.class)
             .find()
             .into(new java.util.ArrayList<>())

@@ -6,10 +6,15 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import se.pumfoilgame.api.mapper.DTOMapper;
 import se.pumfoilgame.application.GameApplicationService;
+import se.pumfoilgame.application.LeaderboardApplicationService;
 import se.pumfoilgame.domain.model.Contestant;
 import se.pumfoilgame.domain.model.GameResult;
+import se.pumfoilgame.domain.model.LeaderboardEntry;
 import se.pumfoilgame.dto.ContestantDTO;
 import se.pumfoilgame.dto.GameResultDTO;
+import se.pumfoilgame.dto.LeaderboardEntryDTO;
+
+import java.util.List;
 
 /**
  * REST Resource för Game operations.
@@ -30,6 +35,9 @@ public class GameResource {
 
     @Inject
     GameApplicationService gameService;
+
+    @Inject
+    LeaderboardApplicationService leaderboardService;
 
     /**
      * POST /game-start
@@ -53,6 +61,7 @@ public class GameResource {
             ContestantDTO dto = DTOMapper.toDTO(contestant);
             return Response.ok(dto).build();
         } catch (IllegalStateException e) {
+
             // Kön är tom eller spel redan aktivt
             if (e.getMessage().contains("queue is empty")) {
                 return Response.status(Response.Status.BAD_REQUEST)
@@ -74,12 +83,12 @@ public class GameResource {
      * <p><strong>Go-backend behavior:</strong></p>
      * <ul>
      *   <li>Accepterar GameResultDTO i request body</li>
-     *   <li>Returnerar 200 OK om success</li>
+     *   <li>Returnerar hela leaderboard som array</li>
      *   <li>500 Internal Server Error om inget spel är aktivt</li>
      * </ul>
      *
      * @param resultDTO spelresultatet
-     * @return 200 OK om success
+     * @return LeaderboardEntryDTO[] - hela leaderboard efter uppdatering
      */
     @POST
     @Path("/game-finish")
@@ -99,7 +108,13 @@ public class GameResource {
             GameResult result = DTOMapper.toGameResult(resultDTO);
             gameService.finishGame(currentContestant, result);
 
-            return Response.ok().build();
+            // Hämta och returnera uppdaterad leaderboard
+            List<LeaderboardEntry> leaderboard = leaderboardService.findAll();
+            List<LeaderboardEntryDTO> leaderboardDTOs = leaderboard.stream()
+                .map(DTOMapper::toDTO)
+                .toList();
+
+            return Response.ok(leaderboardDTOs).build();
         } catch (IllegalStateException e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                 .entity(e.getMessage())

@@ -24,20 +24,37 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tester för WebSocket notifications.
- * Dessa tester körs mot Go-backenden för att verifiera WebSocket-beteende.
+ * Dessa tester körs mot Quarkus-backenden för att verifiera WebSocket-beteende.
  */
 @QuarkusTest
-@DisplayName("WebSocket API Tests (mot Go-backend)")
-class WebSocketApiTest extends GoBackendTestBase {
+@DisplayName("WebSocket API Tests (mot Quarkus-backend)")
+class WebSocketApiTest {
+
+    private static final String QUARKUS_BASE_URL = "http://localhost:8081";
+    private static final String WS_URL = "ws://localhost:8081/api/v1/ws";
 
     private WebSocketContainer container;
     private Session session;
     private BlockingQueue<String> messageQueue;
     private ObjectMapper objectMapper;
+    private io.restassured.specification.RequestSpecification requestSpec;
+
+    @jakarta.inject.Inject
+    se.pumfoilgame.application.GameApplicationService gameApplicationService;
 
     @BeforeEach
     public void setUpWebSocket() throws Exception {
-        super.setUp();
+        // Clean database directly (not via Go backend)
+        cleanDatabase();
+
+        // Configure requestSpec to point to Quarkus
+        requestSpec = new io.restassured.builder.RequestSpecBuilder()
+            .setBaseUri(QUARKUS_BASE_URL)
+            .setBasePath("/api/v1")
+            .setContentType(io.restassured.http.ContentType.JSON)
+            .setAccept(io.restassured.http.ContentType.JSON)
+            .build();
+
         objectMapper = new ObjectMapper();
         messageQueue = new LinkedBlockingQueue<>();
         container = ContainerProvider.getWebSocketContainer();
@@ -54,7 +71,32 @@ class WebSocketApiTest extends GoBackendTestBase {
             public void onError(Session session, Throwable throwable) {
                 System.err.println("WebSocket error: " + throwable.getMessage());
             }
-        }, config, URI.create("ws://localhost:8080/api/v1/ws"));
+        }, config, URI.create(WS_URL));
+    }
+
+    private void cleanDatabase() {
+        // Reset game state in GameApplicationService
+        gameApplicationService.resetGameState();
+
+        // Abort any ongoing game via Quarkus backend
+        try {
+            given()
+                .baseUri(QUARKUS_BASE_URL)
+                .basePath("/api/v1")
+                .post("/game-abort");
+        } catch (Exception e) {
+            // Ignore if abort fails
+        }
+
+        // Clean database collections directly (use test database name)
+        try (com.mongodb.client.MongoClient client = com.mongodb.client.MongoClients.create("mongodb://localhost:27017")) {
+            var database = client.getDatabase("foildb-test");
+            database.getCollection("contestants").drop();
+            database.getCollection("queue").drop();
+            database.getCollection("leaderboard").drop();
+        } catch (Exception e) {
+            System.err.println("Warning: Could not clean database: " + e.getMessage());
+        }
     }
 
     @AfterEach
@@ -67,13 +109,17 @@ class WebSocketApiTest extends GoBackendTestBase {
     @Test
     @DisplayName("WebSocket - ska skicka InitGame notification när spel startas")
     void should_sendInitGameNotification_when_gameStarts() throws Exception {
+        System.out.println("TEST: About to create contestant");
         // Lägg till contestant
-        given().spec(requestSpec)
+        var response1 = given().spec(requestSpec)
             .body(new ContestantDTO("player@example.com", "Test Player"))
             .post("/contestants");
+        System.out.println("TEST: Contestant created, status: " + response1.statusCode());
 
         // Starta spel
-        given().spec(requestSpec).post("/game-start");
+        System.out.println("TEST: About to start game");
+        var response2 = given().spec(requestSpec).post("/game-start");
+        System.out.println("TEST: Game start called, status: " + response2.statusCode());
 
         // Vänta på notification
         String message = messageQueue.poll(5, TimeUnit.SECONDS);
@@ -154,7 +200,7 @@ class WebSocketApiTest extends GoBackendTestBase {
             public void onOpen(Session session, EndpointConfig config) {
                 session.addMessageHandler(String.class, message -> secondClientQueue.offer(message));
             }
-        }, secondConfig, URI.create("ws://localhost:8080/api/v1/ws"));
+        }, secondConfig, URI.create(WS_URL));
 
         try {
             // Lägg till contestant och starta spel
@@ -197,7 +243,7 @@ class WebSocketApiTest extends GoBackendTestBase {
         String initMessage = messageQueue.poll(5, TimeUnit.SECONDS);
         assertThat(initMessage).isNotNull();
         GameNotificationDTO initNotification = objectMapper.readValue(initMessage, GameNotificationDTO.class);
-        assertThat(initNotification.isInitGame()).isTrue();
+        assertThat(initNotification.type().equals("InitGame")).isTrue();
 
         // Avsluta spel
         given().spec(requestSpec)
@@ -206,7 +252,7 @@ class WebSocketApiTest extends GoBackendTestBase {
         String endMessage = messageQueue.poll(5, TimeUnit.SECONDS);
         assertThat(endMessage).isNotNull();
         GameNotificationDTO endNotification = objectMapper.readValue(endMessage, GameNotificationDTO.class);
-        assertThat(endNotification.isEndGame()).isTrue();
+        assertThat(endNotification.type().equals("EndGame")).isTrue();
 
         // Starta nytt spel med ny spelare
         given().spec(requestSpec)
@@ -216,7 +262,7 @@ class WebSocketApiTest extends GoBackendTestBase {
         String secondInitMessage = messageQueue.poll(5, TimeUnit.SECONDS);
         assertThat(secondInitMessage).isNotNull();
         GameNotificationDTO secondInitNotification = objectMapper.readValue(secondInitMessage, GameNotificationDTO.class);
-        assertThat(secondInitNotification.isInitGame()).isTrue();
+        assertThat(secondInitNotification.type().equals("InitGame")).isTrue();
         assertThat(secondInitNotification.userid()).isEqualTo("player2@example.com");
 
         // Avbryt detta spel
@@ -224,7 +270,7 @@ class WebSocketApiTest extends GoBackendTestBase {
         String abortMessage = messageQueue.poll(5, TimeUnit.SECONDS);
         assertThat(abortMessage).isNotNull();
         GameNotificationDTO abortNotification = objectMapper.readValue(abortMessage, GameNotificationDTO.class);
-        assertThat(abortNotification.isAbortGame()).isTrue();
+        assertThat(abortNotification.type().equals("AbortGame")).isTrue();
     }
 
     @Test

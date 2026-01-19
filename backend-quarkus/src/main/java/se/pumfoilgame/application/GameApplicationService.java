@@ -2,7 +2,6 @@ package se.pumfoilgame.application;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import se.pumfoilgame.domain.model.*;
 import se.pumfoilgame.domain.port.LeaderboardRepository;
 import se.pumfoilgame.domain.port.QueueRepository;
@@ -36,7 +35,7 @@ import java.util.Optional;
  * <ul>
  *   <li>ApplicationScoped för singleton lifecycle</li>
  *   <li>Thin layer - delegerar till domain services</li>
- *   <li>Transaktionell - @Transactional per use case</li>
+ *   <li>Transaktionell - // @Transactional - Disabled: requires MongoDB replica set per use case</li>
  *   <li>Håller game state i minnet (singleton state)</li>
  * </ul>
  */
@@ -86,7 +85,7 @@ public class GameApplicationService {
      * @return contestant som börjar spela
      * @throws IllegalStateException om kön är tom eller spel redan är aktivt
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public Contestant startGame() {
         // Precondition 1: Kön får inte vara tom
         Optional<QueueItem> firstItem = queueRepository.findFirst();
@@ -133,7 +132,7 @@ public class GameApplicationService {
      * @throws IllegalArgumentException om parametrar är null
      * @throws IllegalStateException om preconditions inte är uppfyllda
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public void finishGame(Contestant contestant, GameResult result) {
         if (contestant == null) {
             throw new IllegalArgumentException("Contestant cannot be null");
@@ -182,7 +181,7 @@ public class GameApplicationService {
      *
      * @throws IllegalStateException om inget spel är aktivt
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public void abortGame() {
         // Avbryt spel via domain service (validerar BR-GS3)
         GameService.GameAbortResult result = gameService.abortGame(currentGameState);

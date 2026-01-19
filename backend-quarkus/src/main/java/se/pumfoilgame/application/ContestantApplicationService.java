@@ -2,7 +2,6 @@ package se.pumfoilgame.application;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import se.pumfoilgame.domain.model.Contestant;
 import se.pumfoilgame.domain.model.QueueItem;
 import se.pumfoilgame.domain.port.ContestantRepository;
@@ -69,7 +68,7 @@ public class ContestantApplicationService {
      * @return queue item som skapades
      * @throws IllegalArgumentException om email eller name är null/blank
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public QueueItem createAndEnqueue(String email, String name) {
         // Skapa/uppdatera contestant
         Contestant contestant = new Contestant(email, name);
@@ -85,7 +84,7 @@ public class ContestantApplicationService {
      *
      * @return lista med alla contestants
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public List<Contestant> findAll() {
         return contestantRepository.findAll();
     }
@@ -95,7 +94,7 @@ public class ContestantApplicationService {
      *
      * @return lista med contestants som är i kön
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public List<Contestant> findEnqueued() {
         return contestantRepository.findEnqueued();
     }
@@ -105,7 +104,7 @@ public class ContestantApplicationService {
      *
      * @return lista med contestants som INTE är i kön
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public List<Contestant> findNotEnqueued() {
         return contestantRepository.findNotEnqueued();
     }
@@ -117,7 +116,7 @@ public class ContestantApplicationService {
      * @return Optional med contestant om found
      * @throws IllegalArgumentException om email är null eller blank
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public Optional<Contestant> findByEmail(String email) {
         return contestantRepository.findByEmail(email);
     }
@@ -142,7 +141,7 @@ public class ContestantApplicationService {
      * @param email email för contestant att ta bort
      * @throws IllegalArgumentException om email är null eller blank
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public void delete(String email) {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Email cannot be null or blank");
@@ -172,7 +171,7 @@ public class ContestantApplicationService {
      * @return true om contestant finns
      * @throws IllegalArgumentException om email är null eller blank
      */
-    @Transactional
+    // @Transactional - Disabled: requires MongoDB replica set
     public boolean exists(String email) {
         return contestantRepository.exists(email);
     }
